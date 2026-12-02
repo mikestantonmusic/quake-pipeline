@@ -88,19 +88,24 @@ def daily_line(daily: pd.DataFrame, mode: str | None) -> alt.Chart:
     return _style(alt.layer(area, line, rule, point), p, height=260)
 
 
-def magnitude_bars(hist: pd.DataFrame, mode: str | None) -> alt.Chart:
+def magnitude_bars(hist: pd.DataFrame, mode: str | None, width: float = 0.5) -> alt.Chart:
+    """Histogram on a numeric magnitude axis: whole-number ticks, each bar spanning its band.
+
+    Labeling every band ("1.5–2.0") on a category axis made the labels overlap.
+    """
     p = palette(mode)
     chart = (
         alt.Chart(hist)
-        .mark_bar(color=p["series"], cornerRadiusEnd=4)
+        .transform_calculate(bin_end=f"datum.bin_start + {width}")
+        .mark_bar(color=p["series"], binSpacing=2, cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
         .encode(
             x=alt.X(
-                "band:N",
+                "bin_start:Q",
+                bin="binned",
                 title="Magnitude",
-                sort=alt.SortField("bin_start"),
-                axis=alt.Axis(labelAngle=0),
-                scale=alt.Scale(paddingInner=0.12),
+                axis=alt.Axis(tickMinStep=1, format="d"),
             ),
+            x2="bin_end:Q",
             y=alt.Y("earthquakes:Q", title="Earthquakes"),
             tooltip=[
                 alt.Tooltip("band:N", title="Magnitude"),
