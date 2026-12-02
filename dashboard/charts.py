@@ -97,7 +97,8 @@ def magnitude_bars(hist: pd.DataFrame, mode: str | None, width: float = 0.5) -> 
     chart = (
         alt.Chart(hist)
         .transform_calculate(bin_end=f"datum.bin_start + {width}")
-        .mark_bar(color=p["series"], binSpacing=2, cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        # No corner rounding: on bars drawn from x to x2, Vega-Lite then draws nothing at all.
+        .mark_bar(color=p["series"], binSpacing=2)
         .encode(
             x=alt.X(
                 "bin_start:Q",
