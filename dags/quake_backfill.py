@@ -45,11 +45,12 @@ def quake_backfill():
         return len(extract_range(USGSClient(), raw_stores(), start, end))
 
     # Starts a quake_transform run (queued behind any running one, as it allows one at a
-    # time) and finishes without waiting for it.
+    # time) and finishes without waiting for it. No fail_when_dag_is_paused: in
+    # providers-standard 1.6.0 that check reads the metadata database directly, which
+    # Airflow 3 forbids inside tasks, so the task always failed.
     transform = TriggerDagRunOperator(
         task_id="trigger_transform",
         trigger_dag_id="quake_transform",
-        fail_when_dag_is_paused=True,
     )
 
     extract() >> transform
